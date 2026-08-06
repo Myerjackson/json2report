@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CLI RelatórioAutomator - Web Playground</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="header">
+    <div class="logo">
+      <span>🚀</span>
+      <h1>RelatórioAutomator <code>Playground</code></h1>
+    </div>
+    <p>Testes interativos e validação de dados em tempo real</p>
+  </header>
+
+  <main class="container">
+    <!-- Lado Esquerdo: Editor e Entrada de Dados -->
+    <section class="panel input-panel">
+      <div class="panel-header">
+        <h2>Entrada de Dados (JSON)</h2>
+        <label for="file-upload" class="btn-secondary">📁 Carregar .json</label>
+        <input type="file" id="file-upload" accept=".json" hidden>
+      </div>
+
+      <textarea id="json-input" spellcheck="false" placeholder="Cole seu JSON aqui..."></textarea>
+      <button id="btn-process" class="btn-primary">⚡ Processar Relatório</button>
+    </section>
+
+    <!-- Lado Direito: Resultados e Métricas -->
+    <section class="panel output-panel">
+      <h2>Métricas em Tempo Real</h2>
+      <div class="metrics-grid">
+        <div class="card">
+          <span class="card-label">Total Registros</span>
+          <span id="metric-total" class="card-value">0</span>
+        </div>
+        <div class="card">
+          <span class="card-label">Taxa Sucesso</span>
+          <span id="metric-success" class="card-value">0%</span>
+        </div>
+        <div class="card">
+          <span class="card-label">Tempo Médio</span>
+          <span id="metric-time" class="card-value">0ms</span>
+        </div>
+      </div>
+
+      <div class="panel-header" style="margin-top: 1.5rem;">
+        <h2>Relatório Gerado (Markdown)</h2>
+        <button id="btn-copy" class="btn-secondary">📋 Copiar Markdown</button>
+      </div>
+
+      <pre id="markdown-output" class="code-output">Clique em "Processar Relatório" para ver a saída...</pre>
+    </section>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
