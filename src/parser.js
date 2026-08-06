@@ -1,6 +1,3 @@
-import { readFile } from 'node:fs/promises';
-import path from 'node:path';
-
 /**
  * Lê um arquivo do sistema e converte seu conteúdo para um objeto/array JS.
  * @param {string} filePath - Caminho relativo ou absoluto do arquivo

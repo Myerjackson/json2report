@@ -4,10 +4,10 @@
     {
       "type": "chrome",
       "request": "launch",
-      "name": "🚀 Debug Web Playground",
+      "name": "🚀 Launch Chrome Playground",
       "url": "http://localhost:3000/web/index.html",
       "webRoot": "${workspaceFolder}",
-      "userDataDir": false
+      "userDataDir": "${workspaceFolder}/.vscode/chrome-debug-profile"
     }
   ]
 }

@@ -26,29 +26,42 @@ function processarDados() {
   try {
     const rawData = JSON.parse(jsonInput.value);
 
-    // 1. Validar registros
-    const validation = validateRecords(rawData);
+    let recordsToProcess = rawData;
 
-    if (!validation.valid) {
-      markdownOutput.textContent = `❌ ERROS DE VALIDAÇÃO:\n\n` + validation.errors.join('\n');
-      metricTotal.textContent = validation.totalParsed || '0';
-      metricSuccess.textContent = '0%';
-      metricTime.textContent = '0ms';
-      return;
+    // 1. Validar registros (se a função de validação existir)
+    if (typeof validateRecords === 'function') {
+      const validation = validateRecords(rawData);
+
+      // Tratamento caso validator.js retorne { valid: false, errors: [...] }
+      if (validation && typeof validation === 'object' && validation.valid === false) {
+        markdownOutput.textContent = `❌ ERROS DE VALIDAÇÃO:\n\n` + (validation.errors?.join('\n') || 'Dados inválidos.');
+        metricTotal.textContent = validation.totalParsed || '0';
+        metricSuccess.textContent = '0%';
+        metricTime.textContent = '0ms';
+        return;
+      }
+
+      // Tratamento caso validateRecords retorne diretamente a lista tratada
+      if (Array.isArray(validation)) {
+        recordsToProcess = validation;
+      } else if (validation && validation.records) {
+        recordsToProcess = validation.records;
+      }
     }
 
     // 2. Calcular Métricas e Gerar Markdown
-    const metrics = calculateMetrics(rawData);
-    const markdown = generateMarkdownReport(rawData);
+    const metrics = calculateMetrics(recordsToProcess);
+    const markdown = generateMarkdownReport(recordsToProcess);
 
     // 3. Atualizar UI
-    metricTotal.textContent = metrics.total;
-    metricSuccess.textContent = metrics.taxaSucesso;
-    metricTime.textContent = `${metrics.duracaoMediaMs}ms`;
+    metricTotal.textContent = metrics.total ?? 0;
+    metricSuccess.textContent = metrics.taxaSucesso ?? '0%';
+    metricTime.textContent = `${metrics.duracaoMediaMs ?? 0}ms`;
     markdownOutput.textContent = markdown;
 
   } catch (err) {
-    markdownOutput.textContent = `❌ ERRO DE PARSE DE JSON:\n${err.message}`;
+    console.error('Erro no processamento:', err);
+    markdownOutput.textContent = `❌ ERRO DE PARSE DE JSON OU EXECUÇÃO:\n${err.message}`;
     metricTotal.textContent = '0';
     metricSuccess.textContent = '0%';
     metricTime.textContent = '0ms';
@@ -56,25 +69,32 @@ function processarDados() {
 }
 
 // Eventos
-btnProcess.addEventListener('click', processarDados);
+if (btnProcess) {
+  btnProcess.addEventListener('click', processarDados);
+}
 
-fileUpload.addEventListener('change', (e) => {
-  const file = e.target.files[0];
-  if (!file) return;
+if (fileUpload) {
+  fileUpload.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
 
-  const reader = new FileReader();
-  reader.onload = (event) => {
-    jsonInput.value = event.target.result;
-    processarDados();
-  };
-  reader.readAsText(file);
-});
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      jsonInput.value = event.target.result;
+      processarDados();
+    };
+    reader.readAsText(file);
+  });
+}
 
-btnCopy.addEventListener('click', () => {
-  navigator.clipboard.writeText(markdownOutput.textContent);
-  btnCopy.textContent = '✅ Copiado!';
-  setTimeout(() => btnCopy.textContent = '📋 Copiar Markdown', 2000);
-});
+if (btnCopy) {
+  btnCopy.addEventListener('click', () => {
+    if (!markdownOutput.textContent) return;
+    navigator.clipboard.writeText(markdownOutput.textContent);
+    btnCopy.textContent = '✅ Copiado!';
+    setTimeout(() => btnCopy.textContent = '📋 Copiar Markdown', 2000);
+  });
+}
 
 // Executa automaticamente na carga da página
 processarDados();

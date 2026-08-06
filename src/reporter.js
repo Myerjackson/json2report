@@ -1,6 +1,3 @@
-import { writeFile } from 'node:fs/promises';
-import path from 'node:path';
-
 /**
  * Processa a lista de registros e calcula métricas agregadas.
  * @param {Array} records - Lista de itens validados
@@ -23,8 +20,10 @@ export function calculateMetrics(records) {
       falhas++;
     }
 
-    if (typeof item.duracaoMs === 'number') {
-      somaDuracao += item.duracaoMs;
+    // Aceita tanto 'duracaoMs' quanto 'responseTimeMs' do JSON
+    const duracao = item.duracaoMs ?? item.responseTimeMs;
+    if (typeof duracao === 'number') {
+      somaDuracao += duracao;
     }
   });
 
@@ -63,32 +62,20 @@ export function generateMarkdownReport(records) {
   md += `| **Duração Média** | ⏱️ ${metrics.duracaoMediaMs} ms |\n\n`;
 
   md += `## 📋 Detalhes dos Registros\n\n`;
-  md += `| ID | Nome | Status | Duração (ms) |\n`;
+  md += `| ID | Nome/Usuário | Status | Duração (ms) |\n`;
   md += `| :--- | :--- | :--- | :--- |\n`;
 
   records.forEach((item) => {
     const statusIcon = ['sucesso', 'success', 'passed'].includes(String(item.status).toLowerCase()) ? '✅ Sucesso' : '❌ Falha';
-    const duracao = item.duracaoMs ? `${item.duracaoMs} ms` : 'N/A';
-    md += `| ${item.id || '-'} | ${item.nome || 'Sem nome'} | ${statusIcon} | ${duracao} |\n`;
+    const duracaoVal = item.duracaoMs ?? item.responseTimeMs;
+    const duracao = duracaoVal !== undefined ? `${duracaoVal} ms` : 'N/A';
+    const nome = item.nome || item.user || 'Sem nome';
+    
+    md += `| ${item.id || '-'} | ${nome} | ${statusIcon} | ${duracao} |\n`;
   });
 
   md += `\n---\n`;
   md += `*Relatório gerado automaticamente por **Meu CLI Utilitário***.\n`;
 
   return md;
-}
-
-/**
- * Salva o relatório formatado em um arquivo de texto/markdown.
- * @param {string} content - Conteúdo em Markdown
- * @param {string} outputPath - Caminho do arquivo de saída
- */
-export async function saveReport(content, outputPath = 'relatorio.md') {
-  const absolutePath = path.resolve(outputPath);
-  try {
-    await writeFile(absolutePath, content, 'utf-8');
-    return absolutePath;
-  } catch (error) {
-    throw new Error(`Falha ao salvar o relatório em "${outputPath}": ${error.message}`);
-  }
 }
