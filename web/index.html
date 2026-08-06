@@ -1,15 +1,17 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>CLI RelatórioAutomator - Web Playground</title>
-  
+
   <!-- Previne a requisição 404 do favicon.ico -->
   <link rel="icon" href="data:,">
 
   <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
   <header class="header">
     <div class="logo">
@@ -23,6 +25,8 @@
     <!-- Lado Esquerdo: Editor e Entrada de Dados -->
     <section class="panel input-panel">
       <div class="panel-header">
+
+
         <h2>Entrada de Dados (JSON)</h2>
         <label for="file-upload" class="btn-secondary">📁 Carregar .json</label>
         <input type="file" id="file-upload" accept=".json" hidden>
@@ -34,6 +38,21 @@
 
     <!-- Lado Direito: Resultados e Métricas -->
     <section class="panel output-panel">
+
+      <div class="filter-bar" style="display: flex; gap: 0.75rem; margin-bottom: 1rem; flex-wrap: wrap;">
+        <!-- Campo de Busca por Texto -->
+        <input type="text" id="search-input" placeholder="🔍 Buscar por nome ou ID..."
+          style="flex: 1; padding: 0.5rem 0.75rem; border-radius: 6px; border: 1px solid #333; background: #1a1a1a; color: #fff;" />
+
+        <!-- Seletor de Status -->
+        <select id="status-filter"
+          style="padding: 0.5rem 0.75rem; border-radius: 6px; border: 1px solid #333; background: #1a1a1a; color: #fff; cursor: pointer;">
+          <option value="todos">Todos os Status</option>
+          <option value="sucesso">✅ Apenas Sucessos</option>
+          <option value="falha">❌ Apenas Falhas</option>
+        </select>
+      </div>
+      
       <h2>Métricas em Tempo Real</h2>
       <div class="metrics-grid">
         <div class="card">
@@ -61,4 +80,5 @@
 
   <script type="module" src="app.js"></script>
 </body>
+
 </html>

@@ -1,100 +1,64 @@
-// Importando com os nomes EXATOS das funções exportadas no src/
 import { validateRecords } from '../src/validator.js';
 import { calculateMetrics, generateMarkdownReport } from '../src/reporter.js';
 
-// Elementos da UI
+// Estado global da aplicação
+let dadosBrutosValidados = [];
+
+// Elementos do DOM
 const jsonInput = document.getElementById('json-input');
 const btnProcess = document.getElementById('btn-process');
-const btnCopy = document.getElementById('btn-copy');
-const fileUpload = document.getElementById('file-upload');
+const searchInput = document.getElementById('search-input');
+const statusFilter = document.getElementById('status-filter');
 
 const metricTotal = document.getElementById('metric-total');
 const metricSuccess = document.getElementById('metric-success');
 const metricTime = document.getElementById('metric-time');
 const markdownOutput = document.getElementById('markdown-output');
 
-// Dados Iniciais de Exemplo
-const jsonExemplo = [
-  { "id": "REQ-001", "nome": "Autenticação OAuth2", "status": "sucesso", "duracaoMs": 145 },
-  { "id": "REQ-002", "nome": "Consulta de Estoque", "status": "sucesso", "duracaoMs": 320 },
-  { "id": "REQ-003", "nome": "Processamento de Pagamento", "status": "falha", "duracaoMs": 1850 }
-];
+// Função para filtrar e atualizar a UI
+function atualizarInterface() {
+  if (!dadosBrutosValidados.length) return;
 
-jsonInput.value = JSON.stringify(jsonExemplo, null, 2);
+  const termoBusca = searchInput ? searchInput.value.toLowerCase().trim() : '';
+  const filtroStatus = statusFilter ? statusFilter.value : 'todos';
 
-function processarDados() {
-  try {
-    const rawData = JSON.parse(jsonInput.value);
+  // Aplica os filtros combinados
+  const dadosFiltrados = dadosBrutosValidados.filter(item => {
+    const combinaTexto = item.nome.toLowerCase().includes(termoBusca) || 
+                         item.id.toLowerCase().includes(termoBusca);
+    
+    const combinaStatus = filtroStatus === 'todos' || item.status === filtroStatus;
 
-    let recordsToProcess = rawData;
+    return combinaTexto && combinaStatus;
+  });
 
-    // 1. Validar registros (se a função de validação existir)
-    if (typeof validateRecords === 'function') {
-      const validation = validateRecords(rawData);
+  // Recalcula métricas com base nos dados filtrados
+  const metricas = calculateMetrics(dadosFiltrados);
 
-      // Tratamento caso validator.js retorne { valid: false, errors: [...] }
-      if (validation && typeof validation === 'object' && validation.valid === false) {
-        markdownOutput.textContent = `❌ ERROS DE VALIDAÇÃO:\n\n` + (validation.errors?.join('\n') || 'Dados inválidos.');
-        metricTotal.textContent = validation.totalParsed || '0';
-        metricSuccess.textContent = '0%';
-        metricTime.textContent = '0ms';
-        return;
-      }
+  // Atualiza os cards de métricas (se os elementos existirem no HTML)
+  if (metricTotal) metricTotal.textContent = metricas.total;
+  if (metricSuccess) metricSuccess.textContent = metricas.taxaSucesso;
+  if (metricTime) metricTime.textContent = `${metricas.duracaoMediaMs} ms`;
 
-      // Tratamento caso validateRecords retorne diretamente a lista tratada
-      if (Array.isArray(validation)) {
-        recordsToProcess = validation;
-      } else if (validation && validation.records) {
-        recordsToProcess = validation.records;
-      }
-    }
-
-    // 2. Calcular Métricas e Gerar Markdown
-    const metrics = calculateMetrics(recordsToProcess);
-    const markdown = generateMarkdownReport(recordsToProcess);
-
-    // 3. Atualizar UI
-    metricTotal.textContent = metrics.total ?? 0;
-    metricSuccess.textContent = metrics.taxaSucesso ?? '0%';
-    metricTime.textContent = `${metrics.duracaoMediaMs ?? 0}ms`;
-    markdownOutput.textContent = markdown;
-
-  } catch (err) {
-    console.error('Erro no processamento:', err);
-    markdownOutput.textContent = `❌ ERRO DE PARSE DE JSON OU EXECUÇÃO:\n${err.message}`;
-    metricTotal.textContent = '0';
-    metricSuccess.textContent = '0%';
-    metricTime.textContent = '0ms';
+  // Gera e exibe o Markdown filtrado
+  if (markdownOutput) {
+    markdownOutput.textContent = generateMarkdownReport(dadosFiltrados);
   }
 }
 
-// Eventos
+// Evento ao Clicar em Processar
 if (btnProcess) {
-  btnProcess.addEventListener('click', processarDados);
-}
-
-if (fileUpload) {
-  fileUpload.addEventListener('change', (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      jsonInput.value = event.target.result;
-      processarDados();
-    };
-    reader.readAsText(file);
+  btnProcess.addEventListener('click', () => {
+    try {
+      const rawJson = JSON.parse(jsonInput.value);
+      dadosBrutosValidados = validateRecords(rawJson);
+      atualizarInterface();
+    } catch (err) {
+      alert(`Erro ao processar JSON: ${err.message}`);
+    }
   });
 }
 
-if (btnCopy) {
-  btnCopy.addEventListener('click', () => {
-    if (!markdownOutput.textContent) return;
-    navigator.clipboard.writeText(markdownOutput.textContent);
-    btnCopy.textContent = '✅ Copiado!';
-    setTimeout(() => btnCopy.textContent = '📋 Copiar Markdown', 2000);
-  });
-}
-
-// Executa automaticamente na carga da página
-processarDados();
+// Eventos de Filtro em Tempo Real
+if (searchInput) searchInput.addEventListener('input', atualizarInterface);
+if (statusFilter) statusFilter.addEventListener('change', atualizarInterface);
