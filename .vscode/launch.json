@@ -7,12 +7,7 @@
       "name": "🚀 Debug Web Playground",
       "url": "http://localhost:3000/web/index.html",
       "webRoot": "${workspaceFolder}",
-      "preLaunchTask": "start-server",
-      "timeout": 30000,
-      "userDataDir": false,
-      "runtimeArgs": [
-        "--remote-debugging-port=9222"
-      ]
+      "userDataDir": false
     }
   ]
 }

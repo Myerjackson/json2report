@@ -6,17 +6,7 @@
       "type": "shell",
       "command": "npx --yes serve . -p 3000",
       "isBackground": true,
-      "problemMatcher": {
-        "owner": "custom",
-        "pattern": {
-          "regexp": "^$"
-        },
-        "background": {
-          "activeOnStart": true,
-          "beginsPattern": "Serving!",
-          "endsPattern": "Accepting connections"
-        }
-      }
+      "problemMatcher": []
     }
   ]
 }
