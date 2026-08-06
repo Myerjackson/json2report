@@ -1,0 +1,20 @@
+[
+  {
+    "id": 1,
+    "nome": "Automação de Checkout",
+    "status": "sucesso",
+    "duracaoMs": 250
+  },
+  {
+    "id": 2,
+    "nome": "Integração Pagamento API",
+    "status": "falha",
+    "duracaoMs": 1400
+  },
+  {
+    "id": 3,
+    "nome": "Envio de Email Boas-Vindas",
+    "status": "sucesso",
+    "duracaoMs": 120
+  }
+]

@@ -1,0 +1,20 @@
+{
+  "name": "meu-cli-utilitario",
+  "version": "1.0.0",
+  "description": "CLI para validação e geração automatizada de relatórios em Markdown",
+  "type": "module",
+  "main": "src/index.js",
+  "bin": {
+    "meu-cli": "./bin/cli.js"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "vitest": "^4.1.10"
+  }
+}
