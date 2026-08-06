@@ -1,5 +1,6 @@
-import { validateData } from '../src/validator.js';
-import { generateReport } from '../src/reporter.js';
+// Importando com os nomes EXATOS das funções exportadas no src/
+import { validateRecords } from '../src/validator.js';
+import { calculateMetrics, generateMarkdownReport } from '../src/reporter.js';
 
 // Elementos da UI
 const jsonInput = document.getElementById('json-input');
@@ -14,36 +15,49 @@ const markdownOutput = document.getElementById('markdown-output');
 
 // Dados Iniciais de Exemplo
 const jsonExemplo = [
-  { "id": "REQ-101", "nome": "Login de Usuário", "status": "SUCESSO", "duracaoMs": 120 },
-  { "id": "REQ-102", "nome": "Busca de Produtos", "status": "SUCESSO", "duracaoMs": 250 },
-  { "id": "REQ-103", "nome": "Checkout de Carrinho", "status": "FALHA", "duracaoMs": 450 }
+  { "id": "REQ-001", "nome": "Autenticação OAuth2", "status": "sucesso", "duracaoMs": 145 },
+  { "id": "REQ-002", "nome": "Consulta de Estoque", "status": "sucesso", "duracaoMs": 320 },
+  { "id": "REQ-003", "nome": "Processamento de Pagamento", "status": "falha", "duracaoMs": 1850 }
 ];
 
 jsonInput.value = JSON.stringify(jsonExemplo, null, 2);
 
-// Função Principal de Processamento
 function processarDados() {
   try {
     const rawData = JSON.parse(jsonInput.value);
-    const validData = validateData(rawData);
-    const { markdown, metrics } = generateReport(validData);
 
-    // Atualiza a UI com as Métricas
+    // 1. Validar registros
+    const validation = validateRecords(rawData);
+
+    if (!validation.valid) {
+      markdownOutput.textContent = `❌ ERROS DE VALIDAÇÃO:\n\n` + validation.errors.join('\n');
+      metricTotal.textContent = validation.totalParsed || '0';
+      metricSuccess.textContent = '0%';
+      metricTime.textContent = '0ms';
+      return;
+    }
+
+    // 2. Calcular Métricas e Gerar Markdown
+    const metrics = calculateMetrics(rawData);
+    const markdown = generateMarkdownReport(rawData);
+
+    // 3. Atualizar UI
     metricTotal.textContent = metrics.total;
-    metricSuccess.textContent = `${metrics.taxaSucesso.toFixed(1)}%`;
-    metricTime.textContent = `${metrics.tempoMedioMs.toFixed(0)}ms`;
-
-    // Exibe o Markdown Gerado
+    metricSuccess.textContent = metrics.taxaSucesso;
+    metricTime.textContent = `${metrics.duracaoMediaMs}ms`;
     markdownOutput.textContent = markdown;
+
   } catch (err) {
-    markdownOutput.textContent = `❌ ERRO DE VALIDAÇÃO:\n${err.message}`;
+    markdownOutput.textContent = `❌ ERRO DE PARSE DE JSON:\n${err.message}`;
     metricTotal.textContent = '0';
     metricSuccess.textContent = '0%';
     metricTime.textContent = '0ms';
   }
 }
 
-// Evento de Upload de Arquivo .json
+// Eventos
+btnProcess.addEventListener('click', processarDados);
+
 fileUpload.addEventListener('change', (e) => {
   const file = e.target.files[0];
   if (!file) return;
@@ -56,14 +70,11 @@ fileUpload.addEventListener('change', (e) => {
   reader.readAsText(file);
 });
 
-// Evento de Copiar para Área de Transferência
 btnCopy.addEventListener('click', () => {
   navigator.clipboard.writeText(markdownOutput.textContent);
   btnCopy.textContent = '✅ Copiado!';
   setTimeout(() => btnCopy.textContent = '📋 Copiar Markdown', 2000);
 });
 
-btnProcess.addEventListener('click', processarDados);
-
-// Executa na primeira carga
+// Executa automaticamente na carga da página
 processarDados();
