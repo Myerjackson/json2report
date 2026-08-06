@@ -1,52 +1,37 @@
 /**
- * Valida uma lista de registros para garantir integridade.
- * @param {Array} items - Lista de objetos a serem validados
- * @returns {{ valid: boolean, errors: Array<string>, totalParsed: number }} Resultado da validação
+ * Valida e sanitiza a lista de registros de entrada.
+ * @param {Array} records - Lista de itens recebidos do JSON
+ * @returns {Array} Lista de itens sanitizados e padronizados
  */
-export function validateRecords(items) {
-  if (!Array.isArray(items)) {
-    return {
-      valid: false,
-      errors: ['O conteúdo do arquivo deve ser uma lista (Array) de registros.'],
-      totalParsed: 0
-    };
+export function validateRecords(records) {
+  if (!Array.isArray(records)) {
+    return [];
   }
 
-  if (items.length === 0) {
-    return {
-      valid: false,
-      errors: ['O arquivo está vazio ou não contém registros.'],
-      totalParsed: 0
-    };
-  }
+  return records.map((item, index) => {
+    const statusBruto = String(item.status || '').toLowerCase().trim();
+    const isSucesso = ['sucesso', 'success', 'passed'].includes(statusBruto);
 
-  const errors = [];
+    const statusFinal = isSucesso ? 'sucesso' : 'falha';
+    const erroOriginal = item.erro || item.motivo || item.errorMessage || item.message;
 
-  items.forEach((item, index) => {
-    const itemNum = index + 1;
-
-    if (typeof item !== 'object' || item === null) {
-      errors.push(`Registro #${itemNum}: Deve ser um objeto válido.`);
-      return;
-    }
-
-    // Regra 1: Validação de ID ou Nome
-    if (!item.id && !item.nome) {
-      errors.push(`Registro #${itemNum}: Deve possuir ao menos 'id' ou 'nome'.`);
-    }
-
-    // Regra 2: Status deve ser um dos esperados se fornecido
-    if (item.status) {
-      const statusValidos = ['sucesso', 'falha', 'pendente', 'success', 'error', 'passed', 'failed'];
-      if (!statusValidos.includes(String(item.status).toLowerCase())) {
-        errors.push(`Registro #${itemNum}: Status "${item.status}" é inválido. Esperados: ${statusValidos.join(', ')}`);
+    let erroTratado = '-';
+    if (statusFinal === 'falha') {
+      if (erroOriginal && String(erroOriginal).trim() !== '') {
+        erroTratado = String(erroOriginal).trim();
+      } else {
+        erroTratado = 'Falha detectada sem mensagem de erro especificada';
       }
     }
-  });
 
-  return {
-    valid: errors.length === 0,
-    errors,
-    totalParsed: items.length
-  };
+    return {
+      id: item.id || `REG-${index + 1}`,
+      nome: item.nome || item.user || item.name || 'Sem nome',
+      status: statusFinal,
+      duracaoMs: typeof item.duracaoMs === 'number' 
+        ? item.duracaoMs 
+        : (Number(item.responseTimeMs) || 0),
+      erro: erroTratado
+    };
+  });
 }

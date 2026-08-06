@@ -1,30 +1,35 @@
+import { validateRecords } from './validator.js';
+
 /**
  * Processa a lista de registros e calcula métricas agregadas.
- * @param {Array} records - Lista de itens validados
+ * @param {Array} records - Lista de itens recebidos/validados
+ * @returns {Object} Objeto com métricas calculadas
  */
 export function calculateMetrics(records) {
-  const total = records.length;
+  const data = validateRecords(records);
+  const total = data.length;
+
   if (total === 0) {
-    return { total: 0, sucessos: 0, falhas: 0, taxaSucesso: '0%', duracaoMediaMs: 0 };
+    return { 
+      total: 0, 
+      sucessos: 0, 
+      falhas: 0, 
+      taxaSucesso: '0%', 
+      duracaoMediaMs: '0.00' 
+    };
   }
 
   let sucessos = 0;
   let falhas = 0;
   let somaDuracao = 0;
 
-  records.forEach((item) => {
-    const status = String(item.status || '').toLowerCase();
-    if (['sucesso', 'success', 'passed'].includes(status)) {
+  data.forEach((item) => {
+    if (item.status === 'sucesso') {
       sucessos++;
-    } else if (['falha', 'error', 'failed'].includes(status)) {
+    } else {
       falhas++;
     }
-
-    // Aceita tanto 'duracaoMs' quanto 'responseTimeMs' do JSON
-    const duracao = item.duracaoMs ?? item.responseTimeMs;
-    if (typeof duracao === 'number') {
-      somaDuracao += duracao;
-    }
+    somaDuracao += item.duracaoMs;
   });
 
   const taxaSucesso = `${((sucessos / total) * 100).toFixed(1)}%`;
@@ -41,11 +46,12 @@ export function calculateMetrics(records) {
 
 /**
  * Gera o conteúdo do relatório formatado em Markdown.
- * @param {Array} records - Lista de itens validados
+ * @param {Array} records - Lista de itens
  * @returns {string} Texto formatado em Markdown
  */
 export function generateMarkdownReport(records) {
-  const metrics = calculateMetrics(records);
+  const data = validateRecords(records);
+  const metrics = calculateMetrics(data);
   const dataAtual = new Date().toLocaleString('pt-BR');
 
   let md = `# 📊 Relatório Automático de Execução\n\n`;
@@ -62,16 +68,14 @@ export function generateMarkdownReport(records) {
   md += `| **Duração Média** | ⏱️ ${metrics.duracaoMediaMs} ms |\n\n`;
 
   md += `## 📋 Detalhes dos Registros\n\n`;
-  md += `| ID | Nome/Usuário | Status | Duração (ms) |\n`;
-  md += `| :--- | :--- | :--- | :--- |\n`;
+  md += `| ID | Nome/Usuário | Status | Duração (ms) | Motivo / Detalhes |\n`;
+  md += `| :--- | :--- | :--- | :--- | :--- |\n`;
 
-  records.forEach((item) => {
-    const statusIcon = ['sucesso', 'success', 'passed'].includes(String(item.status).toLowerCase()) ? '✅ Sucesso' : '❌ Falha';
-    const duracaoVal = item.duracaoMs ?? item.responseTimeMs;
-    const duracao = duracaoVal !== undefined ? `${duracaoVal} ms` : 'N/A';
-    const nome = item.nome || item.user || 'Sem nome';
+  data.forEach((item) => {
+    const isSucesso = item.status === 'sucesso';
+    const statusIcon = isSucesso ? '✅ Sucesso' : '❌ Falha';
     
-    md += `| ${item.id || '-'} | ${nome} | ${statusIcon} | ${duracao} |\n`;
+    md += `| ${item.id} | ${item.nome} | ${statusIcon} | ${item.duracaoMs} ms | ${item.erro} |\n`;
   });
 
   md += `\n---\n`;
@@ -79,3 +83,6 @@ export function generateMarkdownReport(records) {
 
   return md;
 }
+
+// Alias para garantir retrocompatibilidade com chamadas em português
+export const gerarRelatorioMarkdown = generateMarkdownReport;
