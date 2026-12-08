@@ -15,6 +15,7 @@ Uma ferramenta de linha de comando (CLI) desenvolvida em Node.js (ES6+) para lei
 - **Métricas Automáticas:** Cálculo de total de registros, sucessos, falhas, taxa de sucesso e tempo médio de execução.
 - **Exportação em Markdown:** Geração de tabelas e relatórios prontos para documentação de execuções ou automações de QA.
 - **CLI Amigável:** Interface de linha de comando interativa com suporte a flags (`--input`, `--output`, `--help`) e saídas coloridas via terminal ANSI.
+- **Playground Web:** Página no navegador para colar um JSON, filtrar registros por texto/status e ver métricas e Markdown em tempo real.
 
 ---
 
@@ -23,13 +24,94 @@ Uma ferramenta de linha de comando (CLI) desenvolvida em Node.js (ES6+) para lei
 ```text
 meu-cli-utilitario/
 ├── bin/
-│   └── cli.js          # Ponto de entrada da CLI e tratamento de argumentos
+│   └── cli.js             # Ponto de entrada da CLI e tratamento de argumentos
 ├── src/
-│   ├── parser.js       # Leitura de arquivos do sistema de arquivos
-│   ├── validator.js    # Validação de dados e regras de negócio
-│   └── reporter.js     # Cálculo de métricas e geração de Markdown
+│   ├── index.js           # Exporta a API pública do pacote
+│   ├── parser.js          # Leitura de arquivos do sistema de arquivos
+│   ├── validator.js       # Validação (validateRecords) e padronização (normalizeRecords)
+│   ├── reporter.js        # Cálculo de métricas e geração de Markdown (roda também no navegador)
+│   └── writer.js          # Gravação do relatório em disco
 ├── tests/
-│   ├── parser.test.js  # Testes unitários do parser e validator
-│   └── reporter.test.js# Testes unitários do gerador de relatórios
-├── exemplo.json        # Arquivo de dados de exemplo
+│   ├── parser.test.js     # Testes unitários do parser e validator
+│   └── reporter.test.js   # Testes unitários do gerador e da gravação de relatórios
+├── web/
+│   ├── index.html         # Playground Web
+│   ├── app.js             # Lógica do playground (filtros, métricas, Markdown)
+│   └── style.css          # Estilos do playground
+├── exemplo.json           # Arquivo de dados de exemplo
 └── package.json
+```
+
+---
+
+## ⚙️ Instalação
+
+Requer **Node.js 20+**.
+
+```bash
+npm install
+```
+
+---
+
+## ▶️ Uso da CLI
+
+```bash
+node bin/cli.js --input exemplo.json --output relatorio.md
+```
+
+| Flag | Atalho | Descrição |
+| :--- | :--- | :--- |
+| `--input` | `-i` | Caminho do arquivo JSON de entrada (**obrigatório**) |
+| `--output` | `-o` | Caminho do Markdown gerado (padrão: `relatorio.md`); pastas inexistentes são criadas |
+| `--help` | `-h` | Exibe a ajuda |
+
+A CLI encerra com código `0` em caso de sucesso e `1` quando a leitura, a validação ou a gravação falham.
+
+---
+
+## 📄 Formato de Entrada
+
+O arquivo deve conter uma **lista (Array)** não vazia de registros:
+
+```json
+[
+  { "id": 1, "nome": "Automação de Checkout", "status": "sucesso", "duracaoMs": 250 },
+  { "id": 2, "nome": "Integração Pagamento API", "status": "falha", "duracaoMs": 1400, "erro": "Timeout" }
+]
+```
+
+Regras de validação:
+
+- Cada registro deve possuir ao menos `id` ou `nome` (também aceitos: `name`, `user`).
+- `status` deve ser um destes valores (sem diferenciar maiúsculas/minúsculas):
+  - sucesso: `sucesso`, `success`, `passed`
+  - falha: `falha`, `failure`, `failed`, `fail`, `error`, `erro`
+- Campos opcionais: `duracaoMs` (ou `responseTimeMs`) e a mensagem de erro em `erro`, `motivo`, `errorMessage` ou `message`.
+
+---
+
+## 🌐 Playground Web
+
+O playground importa os módulos de `src/` diretamente no navegador, então precisa ser servido por HTTP a partir da raiz do projeto:
+
+```bash
+npx serve . -p 3000
+```
+
+Depois acesse `http://localhost:3000/web/`. No VS Code, a tarefa `iniciar-servidor` e a configuração de depuração **Launch Chrome Playground** já fazem isso.
+
+---
+
+## 🧪 Testes
+
+```bash
+npm test            # executa a suíte uma vez
+npm run test:watch  # modo observação
+```
+
+---
+
+## 📜 Licença
+
+Distribuído sob a licença MIT. Veja [LICENSE](LICENSE).

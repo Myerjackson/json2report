@@ -3,7 +3,8 @@
 import { parseArgs } from 'node:util';
 import { parseFile } from '../src/parser.js';
 import { validateRecords } from '../src/validator.js';
-import { generateMarkdownReport, saveReport } from '../src/reporter.js';
+import { generateMarkdownReport } from '../src/reporter.js';
+import { saveReport } from '../src/writer.js';
 
 // Cores nativas ANSI para formatação no terminal
 const colors = {

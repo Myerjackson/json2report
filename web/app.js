@@ -1,4 +1,4 @@
-import { validateRecords } from '../src/validator.js';
+import { normalizeRecords } from '../src/validator.js';
 import { calculateMetrics, generateMarkdownReport } from '../src/reporter.js';
 
 // Estado global da aplicação
@@ -25,7 +25,7 @@ function atualizarInterface() {
   // Aplica os filtros combinados
   const dadosFiltrados = dadosBrutosValidados.filter(item => {
     const combinaTexto = item.nome.toLowerCase().includes(termoBusca) || 
-                         item.id.toLowerCase().includes(termoBusca);
+                         String(item.id).toLowerCase().includes(termoBusca);
     
     const combinaStatus = filtroStatus === 'todos' || item.status === filtroStatus;
 
@@ -51,7 +51,7 @@ if (btnProcess) {
   btnProcess.addEventListener('click', () => {
     try {
       const rawJson = JSON.parse(jsonInput.value);
-      dadosBrutosValidados = validateRecords(rawJson);
+      dadosBrutosValidados = normalizeRecords(rawJson);
       atualizarInterface();
     } catch (err) {
       alert(`Erro ao processar JSON: ${err.message}`);

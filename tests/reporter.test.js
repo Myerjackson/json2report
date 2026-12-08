@@ -1,5 +1,9 @@
 import { describe, it, expect } from 'vitest';
+import os from 'node:os';
+import path from 'node:path';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { calculateMetrics, generateMarkdownReport } from '../src/reporter.js';
+import { saveReport } from '../src/writer.js';
 
 describe('Reporter - calculateMetrics()', () => {
   it('deve calcular corretamente as métricas de sucesso, falha e tempo médio', () => {
@@ -25,7 +29,7 @@ describe('Reporter - calculateMetrics()', () => {
     expect(metrics.sucessos).toBe(0);
     expect(metrics.falhas).toBe(0);
     expect(metrics.taxaSucesso).toBe('0%');
-    expect(metrics.duracaoMediaMs).toBe(0);
+    expect(metrics.duracaoMediaMs).toBe('0.00');
   });
 });
 
@@ -42,5 +46,19 @@ describe('Reporter - generateMarkdownReport()', () => {
     expect(markdown).toContain('🎯 100.0%');
     expect(markdown).toContain('Checkout');
     expect(markdown).toContain('✅ Sucesso');
+  });
+});
+describe('Reporter - saveReport()', () => {
+  it('deve salvar o conteúdo em disco, criando pastas intermediárias', async () => {
+    const tmpDir = await mkdtemp(path.join(os.tmpdir(), 'meu-cli-'));
+    try {
+      const destino = path.join(tmpDir, 'sub', 'relatorio.md');
+      const salvo = await saveReport('# Teste', destino);
+
+      expect(salvo).toBe(path.resolve(destino));
+      expect(await readFile(salvo, 'utf-8')).toBe('# Teste');
+    } finally {
+      await rm(tmpDir, { recursive: true, force: true });
+    }
   });
 });

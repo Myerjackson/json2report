@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import path from 'node:path';
 import { parseFile } from '../src/parser.js';
-import { validateRecords } from '../src/validator.js';
+import { validateRecords, normalizeRecords } from '../src/validator.js';
 
 describe('Parser - parseFile()', () => {
   it('deve ler e converter um arquivo JSON válido corretamente', async () => {
@@ -75,5 +75,20 @@ describe('Validator - validateRecords()', () => {
     // Ajustado "Deve" com D maiúsculo conforme retornado pelo validator.js
     expect(result.errors[0]).toContain("Deve possuir ao menos 'id' ou 'nome'");
     expect(result.errors[1]).toContain('Status "desconhecido" é inválido');
+  });
+});
+describe('Validator - normalizeRecords()', () => {
+  it('deve padronizar campos alternativos e status', () => {
+    const result = normalizeRecords([
+      { name: 'Login', status: 'PASSED', responseTimeMs: '80' },
+      { id: 7, user: 'ana', status: 'failed', errorMessage: ' Timeout ' }
+    ]);
+
+    expect(result[0]).toEqual({ id: 'REG-1', nome: 'Login', status: 'sucesso', duracaoMs: 80, erro: '-' });
+    expect(result[1]).toEqual({ id: 7, nome: 'ana', status: 'falha', duracaoMs: 0, erro: 'Timeout' });
+  });
+
+  it('deve retornar lista vazia caso a entrada não seja um Array', () => {
+    expect(normalizeRecords({ id: 1 })).toEqual([]);
   });
 });

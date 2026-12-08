@@ -1,4 +1,4 @@
-import { validateRecords } from './validator.js';
+import { normalizeRecords } from './validator.js';
 
 /**
  * Processa a lista de registros e calcula métricas agregadas.
@@ -6,7 +6,7 @@ import { validateRecords } from './validator.js';
  * @returns {Object} Objeto com métricas calculadas
  */
 export function calculateMetrics(records) {
-  const data = validateRecords(records);
+  const data = normalizeRecords(records);
   const total = data.length;
 
   if (total === 0) {
@@ -50,7 +50,7 @@ export function calculateMetrics(records) {
  * @returns {string} Texto formatado em Markdown
  */
 export function generateMarkdownReport(records) {
-  const data = validateRecords(records);
+  const data = normalizeRecords(records);
   const metrics = calculateMetrics(data);
   const dataAtual = new Date().toLocaleString('pt-BR');
 
