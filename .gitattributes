@@ -1,0 +1,2 @@
+# Padroniza finais de linha: LF dentro do repositório e no checkout
+* text=auto eol=lf

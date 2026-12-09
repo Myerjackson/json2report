@@ -2,6 +2,22 @@ const STATUS_SUCESSO = ['sucesso', 'success', 'passed'];
 const STATUS_FALHA = ['falha', 'failure', 'failed', 'fail', 'error', 'erro'];
 
 /**
+ * Converte uma duração (número ou texto numérico) em milissegundos.
+ * @param {*} valor - Valor bruto vindo do JSON
+ * @returns {number|null} Duração válida (>= 0) ou null quando ausente/inválida
+ */
+function parseDuracao(valor) {
+  if (valor === undefined || valor === null || valor === '') {
+    return null;
+  }
+  if (typeof valor !== 'number' && typeof valor !== 'string') {
+    return null;
+  }
+  const numero = typeof valor === 'number' ? valor : Number(valor.trim());
+  return Number.isFinite(numero) && numero >= 0 ? numero : null;
+}
+
+/**
  * Valida a estrutura da lista de registros de entrada.
  * Não altera os dados: apenas informa se estão aptos a gerar um relatório.
  * @param {Array} records - Lista de itens recebidos do JSON
@@ -48,6 +64,16 @@ export function validateRecords(records) {
           `Valores aceitos: ${[...STATUS_SUCESSO, ...STATUS_FALHA].join(', ')}.`
       );
     }
+
+    for (const campo of ['duracaoMs', 'responseTimeMs']) {
+      const valor = item[campo];
+      if (valor !== undefined && valor !== null && parseDuracao(valor) === null) {
+        errors.push(
+          `${prefixo}: Duração "${campo}" com valor ${JSON.stringify(valor)} é inválida. ` +
+            'Deve ser um número maior ou igual a zero.'
+        );
+      }
+    }
   });
 
   return {
@@ -68,7 +94,8 @@ export function normalizeRecords(records) {
     return [];
   }
 
-  return records.map((item, index) => {
+  return records.map((registro, index) => {
+    const item = registro !== null && typeof registro === 'object' ? registro : {};
     const statusBruto = String(item.status || '').toLowerCase().trim();
     const statusFinal = STATUS_SUCESSO.includes(statusBruto) ? 'sucesso' : 'falha';
     const erroOriginal = item.erro || item.motivo || item.errorMessage || item.message;
@@ -83,12 +110,10 @@ export function normalizeRecords(records) {
     }
 
     return {
-      id: item.id ?? `REG-${index + 1}`,
-      nome: item.nome || item.user || item.name || 'Sem nome',
+      id: String(item.id ?? `REG-${index + 1}`),
+      nome: String(item.nome || item.user || item.name || 'Sem nome'),
       status: statusFinal,
-      duracaoMs: typeof item.duracaoMs === 'number'
-        ? item.duracaoMs
-        : (Number(item.responseTimeMs) || 0),
+      duracaoMs: parseDuracao(item.duracaoMs) ?? parseDuracao(item.responseTimeMs) ?? 0,
       erro: erroTratado
     };
   });

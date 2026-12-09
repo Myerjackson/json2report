@@ -7,7 +7,7 @@
       "name": "🚀 Launch Chrome Playground",
       "url": "http://localhost:3000/web/",
       "webRoot": "${workspaceFolder}",
-      "userDataDir": "${workspaceFolder}/.vscode/chrome-debug-profile"
+      "preLaunchTask": "iniciar-servidor"
     }
   ]
 }

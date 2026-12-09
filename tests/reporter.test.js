@@ -47,6 +47,15 @@ describe('Reporter - generateMarkdownReport()', () => {
     expect(markdown).toContain('Checkout');
     expect(markdown).toContain('✅ Sucesso');
   });
+
+  it('deve escapar "|" e quebras de linha para não quebrar a tabela', () => {
+    const markdown = generateMarkdownReport([
+      { id: 1, nome: 'A | B', status: 'falha', duracaoMs: 10, erro: 'linha 1\nlinha 2' }
+    ]);
+    const linha = markdown.split('\n').find((l) => l.startsWith('| 1 |'));
+
+    expect(linha).toBe('| 1 | A \\| B | ❌ Falha | 10 ms | linha 1 linha 2 |');
+  });
 });
 describe('Reporter - saveReport()', () => {
   it('deve salvar o conteúdo em disco, criando pastas intermediárias', async () => {

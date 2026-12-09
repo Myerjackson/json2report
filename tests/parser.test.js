@@ -76,6 +76,35 @@ describe('Validator - validateRecords()', () => {
     expect(result.errors[0]).toContain("Deve possuir ao menos 'id' ou 'nome'");
     expect(result.errors[1]).toContain('Status "desconhecido" é inválido');
   });
+
+  it('deve aceitar duração numérica, em texto numérico ou ausente', () => {
+    const result = validateRecords([
+      { id: 1, status: 'sucesso', duracaoMs: 10 },
+      { id: 2, status: 'sucesso', duracaoMs: '20' },
+      { id: 3, status: 'falha' }
+    ]);
+
+    expect(result.valid).toBe(true);
+  });
+
+  it('deve rejeitar duração negativa ou não numérica', () => {
+    const result = validateRecords([
+      { id: 1, status: 'sucesso', duracaoMs: -50 },
+      { id: 2, status: 'sucesso', responseTimeMs: 'rápido' }
+    ]);
+
+    expect(result.valid).toBe(false);
+    expect(result.errors).toHaveLength(2);
+    expect(result.errors[0]).toContain('Registro 1: Duração "duracaoMs" com valor -50 é inválida');
+    expect(result.errors[1]).toContain('Registro 2: Duração "responseTimeMs" com valor "rápido" é inválida');
+  });
+
+  it('deve rejeitar itens que não são objetos', () => {
+    const result = validateRecords([null]);
+
+    expect(result.valid).toBe(false);
+    expect(result.errors[0]).toBe('Registro 1: Deve ser um objeto.');
+  });
 });
 describe('Validator - normalizeRecords()', () => {
   it('deve padronizar campos alternativos e status', () => {
@@ -85,10 +114,35 @@ describe('Validator - normalizeRecords()', () => {
     ]);
 
     expect(result[0]).toEqual({ id: 'REG-1', nome: 'Login', status: 'sucesso', duracaoMs: 80, erro: '-' });
-    expect(result[1]).toEqual({ id: 7, nome: 'ana', status: 'falha', duracaoMs: 0, erro: 'Timeout' });
+    expect(result[1]).toEqual({ id: '7', nome: 'ana', status: 'falha', duracaoMs: 0, erro: 'Timeout' });
   });
 
   it('deve retornar lista vazia caso a entrada não seja um Array', () => {
     expect(normalizeRecords({ id: 1 })).toEqual([]);
+  });
+
+  it('deve aceitar duração em texto numérico e converter nome/id para texto', () => {
+    const [item] = normalizeRecords([{ id: 3, nome: 123, status: 'sucesso', duracaoMs: ' 250 ' }]);
+
+    expect(item.duracaoMs).toBe(250);
+    expect(item.nome).toBe('123');
+    expect(item.id).toBe('3');
+  });
+
+  it('deve usar responseTimeMs quando duracaoMs for inválida e 0 quando nenhuma servir', () => {
+    const [a, b] = normalizeRecords([
+      { nome: 'A', status: 'passed', duracaoMs: 'abc', responseTimeMs: 90 },
+      { nome: 'B', status: 'passed', duracaoMs: -5 }
+    ]);
+
+    expect(a.duracaoMs).toBe(90);
+    expect(b.duracaoMs).toBe(0);
+  });
+
+  it('não deve quebrar com itens nulos ou que não são objetos', () => {
+    const result = normalizeRecords([null, 42]);
+
+    expect(result).toHaveLength(2);
+    expect(result[0]).toMatchObject({ id: 'REG-1', nome: 'Sem nome', status: 'falha' });
   });
 });

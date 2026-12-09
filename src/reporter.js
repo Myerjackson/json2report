@@ -45,6 +45,19 @@ export function calculateMetrics(records) {
 }
 
 /**
+ * Torna um valor seguro para uso dentro de uma célula de tabela Markdown:
+ * quebras de linha viram espaço e o separador "|" é escapado.
+ * @param {*} valor
+ * @returns {string}
+ */
+function celula(valor) {
+  return String(valor)
+    .replace(/\r\n|\r|\n/g, ' ')
+    .replace(/\|/g, '\\|')
+    .trim();
+}
+
+/**
  * Gera o conteúdo do relatório formatado em Markdown.
  * @param {Array} records - Lista de itens
  * @returns {string} Texto formatado em Markdown
@@ -75,7 +88,7 @@ export function generateMarkdownReport(records) {
     const isSucesso = item.status === 'sucesso';
     const statusIcon = isSucesso ? '✅ Sucesso' : '❌ Falha';
     
-    md += `| ${item.id} | ${item.nome} | ${statusIcon} | ${item.duracaoMs} ms | ${item.erro} |\n`;
+    md += `| ${celula(item.id)} | ${celula(item.nome)} | ${statusIcon} | ${item.duracaoMs} ms | ${celula(item.erro)} |\n`;
   });
 
   md += `\n---\n`;

@@ -22,9 +22,11 @@ ${colors.bold}${colors.cyan}🚀 Meu CLI Utilitário - Gerador de Relatórios em
 
 ${colors.bold}Uso:${colors.reset}
   node bin/cli.js --input <caminho_do_arquivo> [--output <caminho_de_saida>]
+  node bin/cli.js <caminho_do_arquivo> [--output <caminho_de_saida>]
 
 ${colors.bold}Opções:${colors.reset}
-  -i, --input   Caminho para o arquivo JSON de entrada (${colors.yellow}obrigatório${colors.reset})
+  -i, --input   Caminho para o arquivo JSON de entrada (${colors.yellow}obrigatório${colors.reset};
+                também pode ser informado sem a flag)
   -o, --output  Caminho do arquivo Markdown gerado (padrão: relatorio.md)
   -h, --help    Exibe esta mensagem de ajuda
   `);
@@ -32,7 +34,7 @@ ${colors.bold}Opções:${colors.reset}
 
 async function run() {
   try {
-    const { values } = parseArgs({
+    const { values, positionals } = parseArgs({
       options: {
         input: { type: 'string', short: 'i' },
         output: { type: 'string', short: 'o', default: 'relatorio.md' },
@@ -46,14 +48,16 @@ async function run() {
       process.exit(0);
     }
 
-    if (!values.input) {
+    const input = values.input ?? positionals[0];
+
+    if (!input) {
       console.error(`${colors.red}❌ Erro: O parâmetro --input (-i) é obrigatório.${colors.reset}`);
       showHelp();
       process.exit(1);
     }
 
-    console.log(`${colors.cyan}🔍 Lendo arquivo: ${values.input}...${colors.reset}`);
-    const records = await parseFile(values.input);
+    console.log(`${colors.cyan}🔍 Lendo arquivo: ${input}...${colors.reset}`);
+    const records = await parseFile(input);
 
     console.log(`${colors.cyan}🧪 Validando dados...${colors.reset}`);
     const validation = validateRecords(records);

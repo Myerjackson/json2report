@@ -28,25 +28,25 @@
 
 
         <h2>Entrada de Dados (JSON)</h2>
-        <label for="file-upload" class="btn-secondary">📁 Carregar .json</label>
-        <input type="file" id="file-upload" accept=".json" hidden>
+        <button type="button" id="btn-upload" class="btn-secondary">📁 Carregar .json</button>
+        <input type="file" id="file-upload" accept=".json,application/json" hidden>
       </div>
 
-      <textarea id="json-input" spellcheck="false" placeholder="Cole seu JSON aqui..."></textarea>
+      <textarea id="json-input" spellcheck="false" aria-label="Dados de entrada em JSON" placeholder="Cole seu JSON aqui..."></textarea>
       <button id="btn-process" class="btn-primary">⚡ Processar Relatório</button>
     </section>
 
     <!-- Lado Direito: Resultados e Métricas -->
     <section class="panel output-panel">
 
-      <div class="filter-bar" style="display: flex; gap: 0.75rem; margin-bottom: 1rem; flex-wrap: wrap;">
+      <div class="filter-bar">
         <!-- Campo de Busca por Texto -->
-        <input type="text" id="search-input" placeholder="🔍 Buscar por nome ou ID..."
-          style="flex: 1; padding: 0.5rem 0.75rem; border-radius: 6px; border: 1px solid #333; background: #1a1a1a; color: #fff;" />
+        <label for="search-input" class="sr-only">Buscar por nome ou ID</label>
+        <input type="search" id="search-input" class="filter-control filter-search" placeholder="🔍 Buscar por nome ou ID..." />
 
         <!-- Seletor de Status -->
-        <select id="status-filter"
-          style="padding: 0.5rem 0.75rem; border-radius: 6px; border: 1px solid #333; background: #1a1a1a; color: #fff; cursor: pointer;">
+        <label for="status-filter" class="sr-only">Filtrar por status</label>
+        <select id="status-filter" class="filter-control">
           <option value="todos">Todos os Status</option>
           <option value="sucesso">✅ Apenas Sucessos</option>
           <option value="falha">❌ Apenas Falhas</option>
@@ -69,12 +69,12 @@
         </div>
       </div>
 
-      <div class="panel-header" style="margin-top: 1.5rem;">
+      <div class="panel-header panel-header-spaced">
         <h2>Relatório Gerado (Markdown)</h2>
         <button id="btn-copy" class="btn-secondary">📋 Copiar Markdown</button>
       </div>
 
-      <pre id="markdown-output" class="code-output">Clique em "Processar Relatório" para ver a saída...</pre>
+      <pre id="markdown-output" class="code-output" aria-live="polite">Clique em "Processar Relatório" para ver a saída...</pre>
     </section>
   </main>
 

@@ -58,11 +58,14 @@ npm install
 
 ```bash
 node bin/cli.js --input exemplo.json --output relatorio.md
+
+# o arquivo de entrada também pode ser informado sem a flag
+node bin/cli.js exemplo.json
 ```
 
 | Flag | Atalho | Descrição |
 | :--- | :--- | :--- |
-| `--input` | `-i` | Caminho do arquivo JSON de entrada (**obrigatório**) |
+| `--input` | `-i` | Caminho do arquivo JSON de entrada (**obrigatório**; também aceito sem a flag) |
 | `--output` | `-o` | Caminho do Markdown gerado (padrão: `relatorio.md`); pastas inexistentes são criadas |
 | `--help` | `-h` | Exibe a ajuda |
 
@@ -88,6 +91,7 @@ Regras de validação:
   - sucesso: `sucesso`, `success`, `passed`
   - falha: `falha`, `failure`, `failed`, `fail`, `error`, `erro`
 - Campos opcionais: `duracaoMs` (ou `responseTimeMs`) e a mensagem de erro em `erro`, `motivo`, `errorMessage` ou `message`.
+- A duração, quando informada, deve ser um número maior ou igual a zero (texto numérico como `"250"` também é aceito).
 
 ---
 
@@ -96,10 +100,12 @@ Regras de validação:
 O playground importa os módulos de `src/` diretamente no navegador, então precisa ser servido por HTTP a partir da raiz do projeto:
 
 ```bash
-npx serve . -p 3000
+npx serve@14 . -p 3000
 ```
 
 Depois acesse `http://localhost:3000/web/`. No VS Code, a tarefa `iniciar-servidor` e a configuração de depuração **Launch Chrome Playground** já fazem isso.
+
+Na página, cole um JSON ou use **📁 Carregar .json**, clique em **⚡ Processar Relatório** e use **📋 Copiar Markdown** para levar o relatório. Os dados passam pela mesma validação da CLI, e os erros aparecem no painel de saída.
 
 ---
 
@@ -109,6 +115,8 @@ Depois acesse `http://localhost:3000/web/`. No VS Code, a tarefa `iniciar-servid
 npm test            # executa a suíte uma vez
 npm run test:watch  # modo observação
 ```
+
+O workflow `.github/workflows/test.yml` roda os testes e um teste rápido da CLI no GitHub Actions (Node 20, 22 e 24) a cada push na `main` e em pull requests.
 
 ---
 

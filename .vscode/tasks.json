@@ -4,7 +4,7 @@
     {
       "label": "iniciar-servidor",
       "type": "shell",
-      "command": "npx --yes serve . -p 3000",
+      "command": "npx --yes serve@14 . -p 3000 --no-port-switching",
       "isBackground": true,
       "problemMatcher": {
         "owner": "custom",
@@ -12,7 +12,7 @@
         "background": {
           "activeOnStart": true,
           "beginsPattern": "Serving!",
-          "endsPattern": "Accepting connections"
+          "endsPattern": "Local:|Accepting connections"
         }
       }
     }
