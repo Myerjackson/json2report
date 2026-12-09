@@ -4,81 +4,297 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CLI RelatórioAutomator - Web Playground</title>
-
-  <!-- Previne a requisição 404 do favicon.ico -->
-  <link rel="icon" href="data:,">
-
+  <title>json2report — Relatórios em Markdown a partir de JSON</title>
+  <meta name="description" content="CLI em Node.js que lê um JSON, valida cada registro e gera um relatório em Markdown com taxa de sucesso, falhas e tempo médio.">
+  <meta name="theme-color" content="#07090f">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2307090f'/%3E%3Cpath d='M9 11l5 5-5 5' stroke='%2334d399' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Crect x='16' y='19' width='7' height='2.6' rx='1.3' fill='%23fcd34d'/%3E%3C/svg%3E">
+  <script src="tema.js"></script>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="capa.css">
+  <script>document.documentElement.classList.add('js');</script>
 </head>
 
 <body>
-  <header class="header">
-    <div class="logo">
-      <span>🚀</span>
-      <h1>RelatórioAutomator <code>Playground</code></h1>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+
+  <header class="nav" id="nav">
+    <div class="container nav-inner">
+      <a class="wordmark" href="#topo" aria-label="json2report, início">
+        <span class="wordmark-prompt" aria-hidden="true">❯</span>
+        <span>json2report</span>
+        <span class="wordmark-caret" aria-hidden="true"></span>
+      </a>
+      <nav aria-label="Principal">
+        <ul class="nav-links">
+          <li class="nav-optional"><a href="#como-funciona">Como funciona</a></li>
+          <li class="nav-optional"><a href="#exemplo">Exemplo</a></li>
+          <li class="nav-optional"><a href="#detalhes">Detalhes</a></li>
+          <li><a class="btn btn-sm btn-primary" href="playground.html">Abrir playground <span class="arrow" aria-hidden="true">→</span></a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Mudar para o tema claro">
+        <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
     </div>
-    <p>Testes interativos e validação de dados em tempo real</p>
   </header>
 
-  <main class="container">
-    <!-- Lado Esquerdo: Editor e Entrada de Dados -->
-    <section class="panel input-panel">
-      <div class="panel-header">
+  <main id="conteudo">
+    <!-- ================================================================ HERO -->
+    <section class="hero" id="topo">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="hero-badges reveal">
+            <span class="chip"><span class="chip-dot" aria-hidden="true"></span>Node.js 20+</span>
+            <span class="chip">0 dependências em produção</span>
+          </p>
 
+          <h1 class="hero-title reveal">
+            Seus testes rodaram.<br>
+            <span class="hero-title-accent">Agora conte a história.</span>
+          </h1>
 
-        <h2>Entrada de Dados (JSON)</h2>
-        <button type="button" id="btn-upload" class="btn-secondary">📁 Carregar .json</button>
-        <input type="file" id="file-upload" accept=".json,application/json" hidden>
+          <p class="hero-lead reveal">
+            Uma CLI que lê um arquivo JSON, valida cada registro e entrega um relatório em
+            Markdown com taxa de sucesso, falhas e tempo médio. Pronto para colar no PR,
+            na wiki ou no chat do time.
+          </p>
+
+          <div class="hero-actions reveal">
+            <a class="btn btn-primary" href="playground.html">Experimentar no navegador <span class="arrow" aria-hidden="true">→</span></a>
+            <a class="btn btn-ghost" href="#como-funciona">Como funciona</a>
+          </div>
+
+          <div class="command reveal" data-copy="node bin/cli.js exemplo.json">
+            <span class="command-prompt" aria-hidden="true">$</span>
+            <code>node bin/cli.js exemplo.json</code>
+            <button class="icon-btn command-copy" type="button" aria-label="Copiar comando">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Demonstração: terminal digitando + relatório gerado -->
+        <div class="hero-demo" role="img" aria-label="Demonstração: a CLI processa o exemplo.json e gera um relatório com 3 registros, 66,7% de sucesso e média de 590 ms">
+          <div class="terminal" aria-hidden="true">
+            <div class="terminal-bar">
+              <span class="dot dot-red"></span><span class="dot dot-amber"></span><span class="dot dot-green"></span>
+              <span class="terminal-title">~/json2report</span>
+            </div>
+            <pre class="terminal-body" id="hero-terminal"><span class="t-line"><span class="t-prompt">$</span> <span class="t-cmd" data-type="node bin/cli.js exemplo.json">node bin/cli.js exemplo.json</span><span class="t-caret"></span></span>
+<span class="t-line t-info">🔍 Lendo arquivo: exemplo.json...</span>
+<span class="t-line t-info">🧪 Validando dados...</span>
+<span class="t-line t-ok">✅ 3 registro(s) validado(s) com sucesso!</span>
+<span class="t-line t-info">📝 Gerando relatório em Markdown...</span>
+<span class="t-line t-done">🎉 Relatório salvo com sucesso em: <u>relatorio.md</u></span></pre>
+          </div>
+
+          <article class="report-card" id="hero-report" aria-hidden="true">
+            <header class="report-card-head">
+              <span class="report-file"><span class="md-badge">MD</span>relatorio.md</span>
+              <span class="report-time">agora</span>
+            </header>
+            <div class="report-metrics">
+              <div class="ring" style="--value: 66.7">
+                <svg viewBox="0 0 36 36"><circle class="ring-track" cx="18" cy="18" r="15.9"/><circle class="ring-bar" cx="18" cy="18" r="15.9" pathLength="100"/></svg>
+                <span class="ring-label">66.7%</span>
+              </div>
+              <dl class="report-stats">
+                <div><dt>Registros</dt><dd>3</dd></div>
+                <div><dt>Falhas</dt><dd class="is-danger">1</dd></div>
+                <div><dt>Média</dt><dd>590 ms</dd></div>
+              </dl>
+            </div>
+            <ul class="report-rows">
+              <li><span class="pill pill-success">ok</span><span class="report-name">Automação de Checkout</span><span class="report-ms">250 ms</span></li>
+              <li><span class="pill pill-danger">falha</span><span class="report-name">Integração Pagamento API</span><span class="report-ms">1400 ms</span></li>
+              <li><span class="pill pill-success">ok</span><span class="report-name">Envio de Email Boas-Vindas</span><span class="report-ms">120 ms</span></li>
+            </ul>
+          </article>
+        </div>
       </div>
-
-      <textarea id="json-input" spellcheck="false" aria-label="Dados de entrada em JSON" placeholder="Cole seu JSON aqui..."></textarea>
-      <button id="btn-process" class="btn-primary">⚡ Processar Relatório</button>
     </section>
 
-    <!-- Lado Direito: Resultados e Métricas -->
-    <section class="panel output-panel">
+    <!-- ======================================================= COMO FUNCIONA -->
+    <section class="section" id="como-funciona" aria-labelledby="titulo-como">
+      <div class="container">
+        <header class="section-head reveal">
+          <p class="eyebrow">Como funciona</p>
+          <h2 id="titulo-como">Quatro etapas, um comando.</h2>
+          <p class="section-lead">Cada etapa vive em um módulo pequeno e testado. Se algo der errado, você sabe exatamente onde.</p>
+        </header>
 
-      <div class="filter-bar">
-        <!-- Campo de Busca por Texto -->
-        <label for="search-input" class="sr-only">Buscar por nome ou ID</label>
-        <input type="search" id="search-input" class="filter-control filter-search" placeholder="🔍 Buscar por nome ou ID..." />
-
-        <!-- Seletor de Status -->
-        <label for="status-filter" class="sr-only">Filtrar por status</label>
-        <select id="status-filter" class="filter-control">
-          <option value="todos">Todos os Status</option>
-          <option value="sucesso">✅ Apenas Sucessos</option>
-          <option value="falha">❌ Apenas Falhas</option>
-        </select>
+        <ol class="steps">
+          <li class="step card reveal">
+            <span class="step-num">01</span>
+            <span class="step-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+            </span>
+            <h3>Ler</h3>
+            <p>Carrega o arquivo e transforma o JSON em dados, com mensagens claras se o arquivo não existir ou estiver malformado.</p>
+            <code class="step-file">src/parser.js</code>
+          </li>
+          <li class="step card reveal">
+            <span class="step-num">02</span>
+            <span class="step-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+            </span>
+            <h3>Validar</h3>
+            <p>Confere identificação, status e duração de cada registro e lista todos os problemas de uma vez.</p>
+            <code class="step-file">src/validator.js</code>
+          </li>
+          <li class="step card reveal">
+            <span class="step-num">03</span>
+            <span class="step-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg>
+            </span>
+            <h3>Medir</h3>
+            <p>Calcula total, sucessos, falhas, taxa de sucesso e duração média a partir dos dados padronizados.</p>
+            <code class="step-file">src/reporter.js</code>
+          </li>
+          <li class="step card reveal">
+            <span class="step-num">04</span>
+            <span class="step-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/></svg>
+            </span>
+            <h3>Exportar</h3>
+            <p>Grava o Markdown onde você quiser, criando as pastas que faltarem pelo caminho.</p>
+            <code class="step-file">src/writer.js</code>
+          </li>
+        </ol>
       </div>
-      
-      <h2>Métricas em Tempo Real</h2>
-      <div class="metrics-grid">
-        <div class="card">
-          <span class="card-label">Total Registros</span>
-          <span id="metric-total" class="card-value">0</span>
-        </div>
-        <div class="card">
-          <span class="card-label">Taxa Sucesso</span>
-          <span id="metric-success" class="card-value">0%</span>
-        </div>
-        <div class="card">
-          <span class="card-label">Tempo Médio</span>
-          <span id="metric-time" class="card-value">0ms</span>
+    </section>
+
+    <!-- ============================================================= EXEMPLO -->
+    <section class="section" id="exemplo" aria-labelledby="titulo-exemplo">
+      <div class="container">
+        <header class="section-head reveal">
+          <p class="eyebrow">Exemplo</p>
+          <h2 id="titulo-exemplo">Do JSON cru ao relatório legível.</h2>
+          <p class="section-lead">Entra uma lista de execuções, sai uma tabela que qualquer pessoa entende em segundos.</p>
+        </header>
+
+        <div class="compare reveal">
+          <figure class="pane card">
+            <figcaption class="pane-head"><span class="pane-dot"></span>exemplo.json</figcaption>
+            <pre class="code"><code><span class="c-p">[</span>
+  <span class="c-p">{</span>
+    <span class="c-k">"id"</span><span class="c-p">:</span> <span class="c-n">1</span><span class="c-p">,</span>
+    <span class="c-k">"nome"</span><span class="c-p">:</span> <span class="c-s">"Automação de Checkout"</span><span class="c-p">,</span>
+    <span class="c-k">"status"</span><span class="c-p">:</span> <span class="c-s">"sucesso"</span><span class="c-p">,</span>
+    <span class="c-k">"duracaoMs"</span><span class="c-p">:</span> <span class="c-n">250</span>
+  <span class="c-p">},</span>
+  <span class="c-p">{</span>
+    <span class="c-k">"id"</span><span class="c-p">:</span> <span class="c-n">2</span><span class="c-p">,</span>
+    <span class="c-k">"nome"</span><span class="c-p">:</span> <span class="c-s">"Integração Pagamento API"</span><span class="c-p">,</span>
+    <span class="c-k">"status"</span><span class="c-p">:</span> <span class="c-s">"falha"</span><span class="c-p">,</span>
+    <span class="c-k">"duracaoMs"</span><span class="c-p">:</span> <span class="c-n">1400</span>
+  <span class="c-p">},</span>
+  <span class="c-c">…</span>
+<span class="c-p">]</span></code></pre>
+          </figure>
+
+          <div class="compare-arrow" aria-hidden="true">
+            <svg viewBox="0 0 48 24" fill="none"><path d="M2 12h40m-8-8 8 8-8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+
+          <figure class="pane card">
+            <figcaption class="pane-head"><span class="pane-dot pane-dot-ok"></span>relatorio.md <span class="pane-tag">pré-visualização</span></figcaption>
+            <div class="md-preview">
+              <p class="md-h">📊 Relatório Automático de Execução</p>
+              <div class="md-metrics">
+                <span><b>3</b> registros</span>
+                <span class="is-success"><b>2</b> sucessos</span>
+                <span class="is-danger"><b>1</b> falha</span>
+                <span><b>66.7%</b> de sucesso</span>
+              </div>
+              <div class="table-wrap">
+                <table class="md-table">
+                  <caption class="sr-only">Detalhes dos registros do exemplo</caption>
+                  <thead>
+                    <tr><th scope="col">ID</th><th scope="col">Nome</th><th scope="col">Status</th><th scope="col" class="num">Duração</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>1</td><td>Automação de Checkout</td><td><span class="pill pill-success">Sucesso</span></td><td class="num">250 ms</td></tr>
+                    <tr><td>2</td><td>Integração Pagamento API</td><td><span class="pill pill-danger">Falha</span></td><td class="num">1400 ms</td></tr>
+                    <tr><td>3</td><td>Envio de Email Boas-Vindas</td><td><span class="pill pill-success">Sucesso</span></td><td class="num">120 ms</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </figure>
         </div>
       </div>
+    </section>
 
-      <div class="panel-header panel-header-spaced">
-        <h2>Relatório Gerado (Markdown)</h2>
-        <button id="btn-copy" class="btn-secondary">📋 Copiar Markdown</button>
+    <!-- ============================================================ DETALHES -->
+    <section class="section" id="detalhes" aria-labelledby="titulo-detalhes">
+      <div class="container">
+        <header class="section-head reveal">
+          <p class="eyebrow">Detalhes que fazem diferença</p>
+          <h2 id="titulo-detalhes">Feito para o mundo real, não só para o exemplo.</h2>
+        </header>
+
+        <div class="bento">
+          <article class="bento-item bento-wide card reveal">
+            <div class="bento-text">
+              <h3>Erros que apontam o caminho</h3>
+              <p>Nada de "dados inválidos". A validação diz qual registro, qual campo e qual valor precisa de ajuste, e mostra todos de uma vez.</p>
+            </div>
+            <pre class="mini-terminal" aria-label="Exemplo de saída de erro da validação"><span class="is-danger">❌ Falha na validação dos dados:</span>
+  - Registro 1: Deve possuir ao menos 'id' ou 'nome'.
+  - Registro 2: Duração "duracaoMs" com valor -50 é
+    inválida. Deve ser um número maior ou igual a zero.</pre>
+          </article>
+
+          <article class="bento-item card reveal">
+            <h3>Fala a língua dos seus dados</h3>
+            <p>Aceita <code>success</code>, <code>passed</code> ou <code>sucesso</code>; <code>name</code>, <code>user</code> ou <code>nome</code>; e duração como número ou texto.</p>
+          </article>
+
+          <article class="bento-item card reveal">
+            <h3>Markdown que não quebra</h3>
+            <p>Um <code>|</code> ou uma quebra de linha no nome não destrói a tabela: tudo é escapado antes de virar célula.</p>
+          </article>
+
+          <article class="bento-item card reveal">
+            <h3>Leve de verdade</h3>
+            <p>Só usa módulos nativos do Node.js. Nada para instalar além do próprio projeto.</p>
+          </article>
+
+          <article class="bento-item card reveal">
+            <h3>Coberto por testes</h3>
+            <p><span class="big-num">21</span> testes com Vitest, rodando no CI em Node 20, 22 e 24 a cada push.</p>
+          </article>
+        </div>
       </div>
+    </section>
 
-      <pre id="markdown-output" class="code-output" aria-live="polite">Clique em "Processar Relatório" para ver a saída...</pre>
+    <!-- ================================================================= CTA -->
+    <section class="section cta-section" aria-labelledby="titulo-cta">
+      <div class="container">
+        <div class="cta card reveal">
+          <div class="cta-glow" aria-hidden="true"></div>
+          <h2 id="titulo-cta">Cole um JSON e veja o relatório nascer.</h2>
+          <p>O playground roda inteiro no navegador, com a mesma validação da CLI. Nenhum dado sai do seu computador.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="playground.html">Abrir o playground <span class="arrow" aria-hidden="true">→</span></a>
+          </div>
+        </div>
+      </div>
     </section>
   </main>
 
-  <script type="module" src="app.js"></script>
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span class="wordmark wordmark-sm"><span class="wordmark-prompt" aria-hidden="true">❯</span> json2report</span>
+      <span>Licença MIT · Feito com Node.js</span>
+    </div>
+  </footer>
+
+  <div class="toast-region" id="toasts" role="status" aria-live="polite"></div>
+
+  <script src="capa.js" defer></script>
 </body>
 
 </html>

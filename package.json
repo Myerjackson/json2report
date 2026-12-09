@@ -1,17 +1,17 @@
 {
-  "name": "meu-cli-utilitario",
+  "name": "json2report",
   "version": "1.0.0",
-  "description": "CLI para validação e geração automatizada de relatórios em Markdown",
+  "description": "Transforma resultados de execuções em JSON em um relatório Markdown com métricas, validando cada registro",
   "type": "module",
   "main": "src/index.js",
   "bin": {
-    "meu-cli": "./bin/cli.js"
+    "json2report": "./bin/cli.js"
   },
   "scripts": {
     "test": "vitest run",
     "test:watch": "vitest"
   },
-  "keywords": [],
+  "keywords": ["json", "markdown", "report", "cli", "test-report", "relatorio"],
   "author": "",
   "license": "MIT",
   "engines": {

@@ -1,4 +1,4 @@
-# 🚀 Meu CLI Utilitário - Gerador de Relatórios
+# 🚀 json2report - Gerador de Relatórios
 
 Uma ferramenta de linha de comando (CLI) desenvolvida em Node.js (ES6+) para leitura, validação e geração automatizada de relatórios em Markdown a partir de arquivos de dados JSON.
 
@@ -15,14 +15,14 @@ Uma ferramenta de linha de comando (CLI) desenvolvida em Node.js (ES6+) para lei
 - **Métricas Automáticas:** Cálculo de total de registros, sucessos, falhas, taxa de sucesso e tempo médio de execução.
 - **Exportação em Markdown:** Geração de tabelas e relatórios prontos para documentação de execuções ou automações de QA.
 - **CLI Amigável:** Interface de linha de comando interativa com suporte a flags (`--input`, `--output`, `--help`) e saídas coloridas via terminal ANSI.
-- **Playground Web:** Página no navegador para colar um JSON, filtrar registros por texto/status e ver métricas e Markdown em tempo real.
+- **Capa e Playground Web:** Página de apresentação e um playground no navegador para colar um JSON, filtrar registros por texto/status e ver métricas, tabela e Markdown em tempo real.
 
 ---
 
 ## 🛠️ Arquitetura do Projeto
 
 ```text
-meu-cli-utilitario/
+json2report/
 ├── bin/
 │   └── cli.js             # Ponto de entrada da CLI e tratamento de argumentos
 ├── src/
@@ -35,9 +35,14 @@ meu-cli-utilitario/
 │   ├── parser.test.js     # Testes unitários do parser e validator
 │   └── reporter.test.js   # Testes unitários do gerador e da gravação de relatórios
 ├── web/
-│   ├── index.html         # Playground Web
-│   ├── app.js             # Lógica do playground (filtros, métricas, Markdown)
-│   └── style.css          # Estilos do playground
+│   ├── index.html         # Capa: página de apresentação do projeto
+│   ├── capa.css           # Estilos da capa
+│   ├── capa.js            # Terminal animado e cópia do comando
+│   ├── tema.js            # Alternância entre tema claro e escuro
+│   ├── playground.html    # Playground Web
+│   ├── playground.css     # Estilos do playground
+│   ├── app.js             # Lógica do playground (validação, filtros, métricas, Markdown)
+│   └── style.css          # Base visual compartilhada (cores, tipografia, botões)
 ├── exemplo.json           # Arquivo de dados de exemplo
 └── package.json
 ```
@@ -95,9 +100,14 @@ Regras de validação:
 
 ---
 
-## 🌐 Playground Web
+## 🌐 Capa e Playground Web
 
-O playground importa os módulos de `src/` diretamente no navegador, então precisa ser servido por HTTP a partir da raiz do projeto:
+A pasta `web/` tem duas páginas:
+
+- **Capa** (`web/index.html`): apresenta o projeto, com um terminal animado que mostra a CLI gerando o relatório do `exemplo.json`.
+- **Playground** (`web/playground.html`): gera o relatório direto no navegador.
+
+O playground importa os módulos de `src/` diretamente no navegador, então as páginas precisam ser servidas por HTTP a partir da raiz do projeto:
 
 ```bash
 npx serve@14 . -p 3000
@@ -105,7 +115,13 @@ npx serve@14 . -p 3000
 
 Depois acesse `http://localhost:3000/web/`. No VS Code, a tarefa `iniciar-servidor` e a configuração de depuração **Launch Chrome Playground** já fazem isso.
 
-Na página, cole um JSON ou use **📁 Carregar .json**, clique em **⚡ Processar Relatório** e use **📋 Copiar Markdown** para levar o relatório. Os dados passam pela mesma validação da CLI, e os erros aparecem no painel de saída.
+No playground:
+
+- cole um JSON, clique em **Usar exemplo**, use **Abrir .json** ou arraste um arquivo para o editor;
+- clique em **Gerar relatório** (ou <kbd>Ctrl</kbd>+<kbd>Enter</kbd>);
+- filtre por nome/ID e status, alterne entre **Tabela** e **Markdown**, e use **Copiar** ou **Baixar .md**.
+
+Os dados passam pela mesma validação da CLI e nunca saem do navegador. As páginas têm **tema claro e escuro**: seguem o sistema na primeira visita, o botão ☀/☾ do cabeçalho troca o tema e a escolha fica salva no navegador. Elas também respeitam a preferência por menos movimento e se adaptam a telas de celular.
 
 ---
 

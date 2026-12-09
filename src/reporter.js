@@ -92,7 +92,7 @@ export function generateMarkdownReport(records) {
   });
 
   md += `\n---\n`;
-  md += `*Relatório gerado automaticamente por **Meu CLI Utilitário***.\n`;
+  md += `*Relatório gerado automaticamente por **json2report***.\n`;
 
   return md;
 }

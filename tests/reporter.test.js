@@ -59,7 +59,7 @@ describe('Reporter - generateMarkdownReport()', () => {
 });
 describe('Reporter - saveReport()', () => {
   it('deve salvar o conteúdo em disco, criando pastas intermediárias', async () => {
-    const tmpDir = await mkdtemp(path.join(os.tmpdir(), 'meu-cli-'));
+    const tmpDir = await mkdtemp(path.join(os.tmpdir(), 'json2report-'));
     try {
       const destino = path.join(tmpDir, 'sub', 'relatorio.md');
       const salvo = await saveReport('# Teste', destino);

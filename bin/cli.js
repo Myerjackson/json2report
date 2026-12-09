@@ -18,7 +18,7 @@ const colors = {
 
 function showHelp() {
   console.log(`
-${colors.bold}${colors.cyan}🚀 Meu CLI Utilitário - Gerador de Relatórios em Markdown${colors.reset}
+${colors.bold}${colors.cyan}🚀 json2report - Gerador de Relatórios em Markdown${colors.reset}
 
 ${colors.bold}Uso:${colors.reset}
   node bin/cli.js --input <caminho_do_arquivo> [--output <caminho_de_saida>]
